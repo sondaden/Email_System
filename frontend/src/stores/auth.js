@@ -11,7 +11,7 @@ export const useAuthStore = defineStore('auth', () => {
   function checkAuth() {
     const savedToken = localStorage.getItem('token')
     const savedUser = localStorage.getItem('user')
-    
+
     if (savedToken && savedUser) {
       token.value = savedToken
       user.value = JSON.parse(savedUser)
@@ -22,18 +22,18 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const response = await api.post('/auth/login', { email, password })
       const data = response.data.data
-      
+
       token.value = data.token
       user.value = data.user
-      
+
       localStorage.setItem('token', data.token)
       localStorage.setItem('user', JSON.stringify(data.user))
-      
+
       return { success: true }
     } catch (error) {
-      return { 
-        success: false, 
-        message: error.response?.data?.message || 'Login failed' 
+      return {
+        success: false,
+        message: error.response?.data?.message || 'Login failed'
       }
     }
   }
@@ -42,18 +42,18 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const response = await api.post('/auth/register', { email, password, fullName })
       const data = response.data.data
-      
+
       token.value = data.token
       user.value = data.user
-      
+
       localStorage.setItem('token', data.token)
       localStorage.setItem('user', JSON.stringify(data.user))
-      
+
       return { success: true }
     } catch (error) {
-      return { 
-        success: false, 
-        message: error.response?.data?.message || 'Registration failed' 
+      return {
+        success: false,
+        message: error.response?.data?.message || 'Registration failed'
       }
     }
   }
@@ -65,6 +65,26 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('user')
   }
 
+  async function googleLogin(credential) {
+    try {
+      const response = await api.post('/auth/google', { credential })
+      const data = response.data.data
+
+      token.value = data.token
+      user.value = data.user
+
+      localStorage.setItem('token', data.token)
+      localStorage.setItem('user', JSON.stringify(data.user))
+
+      return { success: true }
+    } catch (error) {
+      return {
+        success: false,
+        message: error.response?.data?.message || 'Google login failed'
+      }
+    }
+  }
+
   return {
     user,
     token,
@@ -72,6 +92,7 @@ export const useAuthStore = defineStore('auth', () => {
     checkAuth,
     login,
     register,
-    logout
+    logout,
+    googleLogin
   }
 })
