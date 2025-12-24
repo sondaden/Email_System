@@ -222,6 +222,7 @@ public class MailService {
             .receiver(mapToUserResponse(mail.getReceiver()))
             .subject(mail.getSubject())
             .body(body)
+            .bodyHtml(mail.getBodyHtml())
             .isSpam(mail.getIsSpam())
             .spamScore(mail.getSpamScore())
             .isRead(mail.getIsRead())
@@ -232,6 +233,8 @@ public class MailService {
             .sentiment(sentiment.getSentiment())
             .sentimentScore(sentiment.getScore())
             .sentimentEmoji(sentiment.getEmoji())
+            .externalSenderName(mail.getExternalSenderName())
+            .externalAccountEmail(mail.getExternalAccountEmail())
             .threadId(mail.getThreadId())
             .parentId(mail.getParent() != null ? mail.getParent().getId() : null)
             .build();
@@ -297,7 +300,13 @@ public class MailService {
             throw new MailNotFoundException("Mail not found");
         }
         
-        // Đánh dấu xóa riêng cho từng bên
+        // Nếu là mail ngoại (External), xóa cứng để có thể sync lại hoàn toàn
+        if (mail.getIsExternal()) {
+            mailRepository.delete(mail);
+            return;
+        }
+        
+        // Đánh dấu xóa riêng cho từng bên (Soft delete cho nội bộ)
         if (isSender) {
             mail.setDeletedBySender(true);
         }
@@ -328,6 +337,7 @@ public class MailService {
             .spamScore(mail.getSpamScore())
             .isRead(mail.getIsRead())
             .isEncrypted(mail.getIsEncrypted())
+            .externalSenderName(mail.getExternalSenderName())
             .createdAt(mail.getCreatedAt())
             .build();
     }
@@ -339,5 +349,24 @@ public class MailService {
             .fullName(user.getFullName())
             .createdAt(user.getCreatedAt())
             .build();
+    }
+    /**
+     * Delete all spam for a user
+     */
+    @Transactional
+    public void deleteSpamByUser(String email) {
+        User user = userRepository.findByEmail(email)
+            .orElseThrow(() -> new UserNotFoundException("User not found"));
+        mailRepository.deleteAllSpamByUser(user);
+    }
+    
+    /**
+     * Delete all external emails for a user
+     */
+    @Transactional
+    public void deleteExternalMailsByUser(String email) {
+        User user = userRepository.findByEmail(email)
+            .orElseThrow(() -> new UserNotFoundException("User not found"));
+        mailRepository.deleteAllExternalByReceiver(user);
     }
 }

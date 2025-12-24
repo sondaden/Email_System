@@ -17,6 +17,9 @@ public class MailDetailResponse {
     private UserResponse receiver;
     private String subject;
     private String body;
+    private String bodyHtml;
+    private String externalSenderName;
+    private String externalAccountEmail;
     private Boolean isSpam;
     private Double spamScore;
     private Boolean isRead;

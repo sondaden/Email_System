@@ -49,6 +49,15 @@
           <span>⚠️</span>
           <span>Spam</span>
         </router-link>
+
+        <router-link 
+          to="/settings" 
+          class="nav-link"
+          :class="{ 'active': $route.path === '/settings' }"
+        >
+          <span>⚙️</span>
+          <span>Settings</span>
+        </router-link>
       </nav>
       
       <!-- User Info - cố định ở dưới cùng -->

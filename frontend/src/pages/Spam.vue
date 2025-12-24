@@ -2,13 +2,22 @@
   <div class="p-6">
     <div class="flex items-center justify-between mb-6">
       <h2 class="text-2xl font-bold text-gray-800">⚠️ Spam</h2>
-      <button 
-        @click="refresh"
-        class="text-gray-500 hover:text-primary-600"
-        title="Refresh"
-      >
-        🔄
-      </button>
+      <div class="flex items-center gap-4">
+        <button 
+          v-if="mails.length > 0"
+          @click="clearAllSpam"
+          class="text-sm bg-red-100 text-red-600 px-3 py-1.5 rounded hover:bg-red-200"
+        >
+          🗑️ Clear All Spam
+        </button>
+        <button 
+          @click="refresh"
+          class="text-gray-500 hover:text-primary-600"
+          title="Refresh"
+        >
+          🔄
+        </button>
+      </div>
     </div>
     
     <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
@@ -43,12 +52,12 @@
       >
         <div class="flex items-center gap-4">
           <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-red-600 font-medium">
-            {{ getInitials(mail.sender.fullName) }}
+            {{ getInitials(mail.externalSenderName || mail.sender.fullName) }}
           </div>
           
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2">
-              <span class="font-medium text-gray-800">{{ mail.sender.fullName }}</span>
+              <span class="font-medium text-gray-800">{{ mail.externalSenderName || mail.sender.fullName }}</span>
               <span class="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded">
                 {{ (mail.spamScore * 100).toFixed(0) }}% spam
               </span>
@@ -110,6 +119,17 @@ function refresh() {
 
 function openMail(id) {
   router.push(`/mail/${id}`)
+}
+
+async function clearAllSpam() {
+  if (confirm('Are you sure you want to delete ALL spam emails?')) {
+    const result = await mailStore.clearSpam()
+    if (result.success) {
+      alert('All spam emails cleared!')
+    } else {
+      alert('Failed to clear spam: ' + result.message)
+    }
+  }
 }
 
 function showDeleteConfirm(id) {

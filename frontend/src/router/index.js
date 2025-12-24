@@ -47,6 +47,11 @@ const routes = [
         path: 'mail/:id',
         name: 'MailDetail',
         component: () => import('../pages/MailDetail.vue')
+      },
+      {
+        path: 'settings',
+        name: 'Settings',
+        component: () => import('../pages/Settings.vue')
       }
     ]
   }
@@ -60,7 +65,7 @@ const router = createRouter({
 // Navigation guard
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore()
-  
+
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     next('/login')
   } else if (to.meta.guest && authStore.isAuthenticated) {

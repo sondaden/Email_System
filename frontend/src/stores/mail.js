@@ -156,15 +156,15 @@ export const useMailStore = defineStore('mail', () => {
       // Check if mail was unread before deleting
       const mail = mails.value.find(m => m.id === id)
       const wasUnread = mail && !mail.isRead
-      
+
       await api.delete(`/mails/${id}`)
       mails.value = mails.value.filter(m => m.id !== id)
-      
+
       // Decrease unread count if the deleted mail was unread
       if (wasUnread && unreadCount.value > 0) {
         unreadCount.value--
       }
-      
+
       return { success: true }
     } catch (err) {
       return { success: false, message: err.response?.data?.message || 'Failed to delete mail' }
@@ -177,6 +177,32 @@ export const useMailStore = defineStore('mail', () => {
       unreadCount.value = response.data.data.count
     } catch (err) {
       console.error('Failed to fetch unread count:', err)
+    }
+  }
+
+  async function clearSpam() {
+    loading.value = true
+    try {
+      await api.delete('/mails/spam/clear')
+      mails.value = [] // Since we are on the spam page, just clear local list
+      return { success: true }
+    } catch (err) {
+      return { success: false, message: err.response?.data?.message || 'Failed to clear spam' }
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function clearExternalMails() {
+    loading.value = true
+    try {
+      await api.delete('/mails/external/clear')
+      // If we are currently showing a list that might contain external mails, we might need to refresh
+      return { success: true }
+    } catch (err) {
+      return { success: false, message: err.response?.data?.message || 'Failed to clear external mails' }
+    } finally {
+      loading.value = false
     }
   }
 
@@ -195,6 +221,8 @@ export const useMailStore = defineStore('mail', () => {
     markAsRead,
     markAsUnread,
     deleteMail,
-    fetchUnreadCount
+    fetchUnreadCount,
+    clearSpam,
+    clearExternalMails
   }
 })

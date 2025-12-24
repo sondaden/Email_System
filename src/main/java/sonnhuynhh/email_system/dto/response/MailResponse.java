@@ -20,5 +20,6 @@ public class MailResponse {
     private Double spamScore;
     private Boolean isRead;
     private Boolean isEncrypted;
+    private String externalSenderName;
     private LocalDateTime createdAt;
 }

@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
@@ -135,6 +136,18 @@ public class MailController {
         long count = mailService.countUnread(userDetails.getUsername());
         Map<String, Long> result = Map.of("count", count);
         return ResponseEntity.ok(ApiResponse.success(result));
+    }
+    
+    @DeleteMapping("/spam/clear")
+    public ResponseEntity<ApiResponse<Void>> clearSpam(Authentication authentication) {
+        mailService.deleteSpamByUser(authentication.getName());
+        return ResponseEntity.ok(ApiResponse.success("All spam cleared successfully", null));
+    }
+    
+    @DeleteMapping("/external/clear")
+    public ResponseEntity<ApiResponse<Void>> clearExternal(Authentication authentication) {
+        mailService.deleteExternalMailsByUser(authentication.getName());
+        return ResponseEntity.ok(ApiResponse.success("All external emails cleared successfully", null));
     }
     
     private Map<String, Object> pageToMap(Page<MailResponse> page) {

@@ -33,6 +33,9 @@ public class Mail {
     @Column(columnDefinition = "TEXT")
     private String bodyPlain;
     
+    @Column(columnDefinition = "LONGTEXT")
+    private String bodyHtml;
+    
     @Column(columnDefinition = "TEXT")
     private String signature;
     
@@ -61,6 +64,22 @@ public class Mail {
     
     @Builder.Default
     private Boolean isEncrypted = false;
+    
+    // External email fields
+    @Builder.Default
+    private Boolean isExternal = false;
+    
+    @Column(length = 255)
+    private String externalFrom; // Original sender email for external emails
+    
+    @Column(length = 255)
+    private String externalSenderName; // Original sender name for external emails
+    
+    @Column(length = 255)
+    private String externalAccountEmail; // Which external account synced this
+    
+    @Column(length = 255)
+    private String externalMessageId; // IMAP Message-ID to prevent duplicates
     
     @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();

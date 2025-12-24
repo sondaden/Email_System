@@ -41,14 +41,14 @@
         <div class="flex items-center gap-4">
           <!-- Avatar -->
           <div class="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 font-medium">
-            {{ getInitials(mail.sender.fullName) }}
+            {{ getInitials(mail.externalSenderName || mail.sender.fullName) }}
           </div>
           
           <!-- Content -->
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2">
               <span class="font-medium text-gray-800" :class="{ 'font-bold': !mail.isRead }">
-                {{ mail.sender.fullName }}
+                {{ mail.externalSenderName || mail.sender.fullName }}
               </span>
               <span v-if="mail.isSpam" class="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded">
                 SPAM

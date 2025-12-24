@@ -36,12 +36,17 @@
         <!-- From/To Info -->
         <div class="flex items-start gap-4">
           <div class="w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 font-bold text-lg">
-            {{ getInitials(mail.sender.fullName) }}
+            {{ getInitials(mail.externalSenderName || mail.sender.fullName) }}
           </div>
           <div class="flex-1">
             <div class="flex items-center gap-2">
-              <span class="font-medium text-gray-800">{{ mail.sender.fullName }}</span>
+              <span class="font-medium text-gray-800">
+                {{ mail.externalSenderName || mail.sender.fullName }}
+              </span>
               <span class="text-gray-500">&lt;{{ mail.sender.email }}&gt;</span>
+              <span v-if="mail.externalAccountEmail" class="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full border border-blue-100">
+                Synced from: {{ mail.externalAccountEmail }}
+              </span>
             </div>
             <div class="text-sm text-gray-500">
               To: {{ mail.receiver.fullName }} &lt;{{ mail.receiver.email }}&gt;
@@ -71,7 +76,8 @@
       
       <!-- Body -->
       <div class="p-6">
-        <div class="prose max-w-none whitespace-pre-wrap text-gray-700">
+        <div v-if="mail.bodyHtml" class="email-html-content" v-html="mail.bodyHtml"></div>
+        <div v-else class="prose max-w-none whitespace-pre-wrap text-gray-700">
           {{ mail.body }}
         </div>
       </div>
@@ -228,4 +234,20 @@ function getSentimentClass(sentiment) {
   }
 }
 </script>
+
+<style scoped>
+.email-html-content {
+  @apply overflow-x-auto max-w-full;
+  line-height: 1.5;
+}
+
+.email-html-content :deep(img) {
+  max-width: 100%;
+  height: auto;
+}
+
+.email-html-content :deep(a) {
+  @apply text-primary-600 underline;
+}
+</style>
 
