@@ -206,13 +206,14 @@ function formatDate(dateString) {
   const date = new Date(dateString)
   const now = new Date()
   const diff = now - date
+  const options = { timeZone: 'Asia/Ho_Chi_Minh' }
   
   if (diff < 86400000) { // Less than 24 hours
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    return date.toLocaleTimeString('en-US', { ...options, hour: '2-digit', minute: '2-digit' })
   } else if (diff < 604800000) { // Less than 7 days
-    return date.toLocaleDateString([], { weekday: 'short' })
+    return date.toLocaleDateString('en-US', { ...options, weekday: 'short' })
   } else {
-    return date.toLocaleDateString([], { month: 'short', day: 'numeric' })
+    return date.toLocaleDateString('en-US', { ...options, month: 'short', day: 'numeric' })
   }
 }
 </script>

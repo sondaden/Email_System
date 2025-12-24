@@ -64,12 +64,6 @@
           </router-link>
         </p>
       </div>
-      
-      <div class="mt-6 p-4 bg-gray-50 rounded-lg">
-        <p class="text-xs text-gray-500 text-center mb-2">Demo accounts:</p>
-        <p class="text-xs text-gray-600 text-center">john@example.com / password123</p>
-        <p class="text-xs text-gray-600 text-center">jane@example.com / password123</p>
-      </div>
     </div>
   </div>
 </template>

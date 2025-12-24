@@ -210,6 +210,12 @@ public class MailService {
             );
         }
         
+        // Phân tích cảm xúc
+        SentimentResponse sentiment = spamDetectionService.analyzeSentiment(
+            mail.getSubject(), 
+            mail.getBodyPlain()
+        );
+        
         return MailDetailResponse.builder()
             .id(mail.getId())
             .sender(mapToUserResponse(mail.getSender()))
@@ -223,6 +229,9 @@ public class MailService {
             .signature(mail.getSignature())
             .signatureValid(signatureValid)
             .createdAt(mail.getCreatedAt())
+            .sentiment(sentiment.getSentiment())
+            .sentimentScore(sentiment.getScore())
+            .sentimentEmoji(sentiment.getEmoji())
             .threadId(mail.getThreadId())
             .parentId(mail.getParent() != null ? mail.getParent().getId() : null)
             .build();

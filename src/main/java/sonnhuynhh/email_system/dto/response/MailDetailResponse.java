@@ -25,6 +25,11 @@ public class MailDetailResponse {
     private Boolean signatureValid;
     private LocalDateTime createdAt;
     
+    // Sentiment analysis
+    private String sentiment;      // POSITIVE, NEGATIVE, NEUTRAL
+    private Double sentimentScore; // -1.0 to 1.0
+    private String sentimentEmoji; // 😊, 😞, 😐
+    
     // Thread support
     private Long threadId;
     private Long parentId;

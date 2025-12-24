@@ -104,6 +104,18 @@
               {{ mail.isRead ? '📖 Read' : '📬 Unread' }}
             </span>
           </div>
+          <div>
+            <span class="text-gray-500">Sentiment:</span>
+            <span class="ml-2" :class="getSentimentClass(mail.sentiment)">
+              {{ mail.sentimentEmoji || '😐' }} {{ mail.sentiment || 'NEUTRAL' }}
+            </span>
+          </div>
+          <div v-if="mail.sentimentScore !== undefined">
+            <span class="text-gray-500">Sentiment Score:</span>
+            <span class="ml-2" :class="getSentimentClass(mail.sentiment)">
+              {{ (mail.sentimentScore * 100).toFixed(0) }}%
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -191,6 +203,7 @@ function getInitials(name) {
 
 function formatDate(dateString) {
   const date = new Date(dateString)
+  // Format in Vietnam timezone (GMT+7) but display in English
   const options = {
     weekday: 'long',
     year: 'numeric',
@@ -198,8 +211,21 @@ function formatDate(dateString) {
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-    hour12: true
+    hour12: true,
+    timeZone: 'Asia/Ho_Chi_Minh'
   }
   return date.toLocaleString('en-US', options)
 }
+
+function getSentimentClass(sentiment) {
+  switch (sentiment) {
+    case 'POSITIVE':
+      return 'text-green-600'
+    case 'NEGATIVE':
+      return 'text-red-600'
+    default:
+      return 'text-gray-600'
+  }
+}
 </script>
+

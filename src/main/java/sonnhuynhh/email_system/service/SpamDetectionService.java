@@ -6,6 +6,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import sonnhuynhh.email_system.dto.response.SpamCheckResponse;
+import sonnhuynhh.email_system.dto.response.SentimentResponse;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -34,6 +37,72 @@ public class SpamDetectionService {
             log.warn("AI Service not available, using fallback spam detection: {}", e.getMessage());
             return fallbackSpamCheck(subject, body);
         }
+    }
+    
+    /**
+     * Analyze email sentiment using AI Service
+     * Returns POSITIVE, NEGATIVE, or NEUTRAL
+     */
+    public SentimentResponse analyzeSentiment(String subject, String body) {
+        try {
+            return webClientBuilder.build()
+                .post()
+                .uri(aiServiceUrl + "/api/sentiment/analyze")
+                .bodyValue(new SpamCheckRequest(subject, body))
+                .retrieve()
+                .bodyToMono(SentimentResponse.class)
+                .block();
+        } catch (Exception e) {
+            log.warn("AI Service not available for sentiment analysis: {}", e.getMessage());
+            return fallbackSentimentAnalysis(subject, body);
+        }
+    }
+    
+    /**
+     * Fallback sentiment analysis based on keywords
+     */
+    private SentimentResponse fallbackSentimentAnalysis(String subject, String body) {
+        String content = (subject + " " + body).toLowerCase();
+        
+        String[] positiveWords = {"thank", "thanks", "great", "good", "appreciate", "happy", "love", "excellent", "wonderful", "amazing"};
+        String[] negativeWords = {"sorry", "unfortunately", "problem", "issue", "disappointed", "angry", "bad", "terrible", "hate", "frustrated"};
+        
+        int positiveCount = 0;
+        int negativeCount = 0;
+        
+        for (String word : positiveWords) {
+            if (content.contains(word)) positiveCount++;
+        }
+        for (String word : negativeWords) {
+            if (content.contains(word)) negativeCount++;
+        }
+        
+        String sentiment;
+        double score;
+        String emoji;
+        
+        if (positiveCount > negativeCount) {
+            sentiment = "POSITIVE";
+            score = Math.min(0.5 + (positiveCount * 0.1), 1.0);
+            emoji = "😊";
+        } else if (negativeCount > positiveCount) {
+            sentiment = "NEGATIVE";
+            score = Math.max(-0.5 - (negativeCount * 0.1), -1.0);
+            emoji = "😞";
+        } else {
+            sentiment = "NEUTRAL";
+            score = 0.0;
+            emoji = "😐";
+        }
+        
+        return SentimentResponse.builder()
+            .sentiment(sentiment)
+            .score(score)
+            .confidence(0.6)
+            .positiveWords(List.of())
+            .negativeWords(List.of())
+            .emoji(emoji)
+            .build();
     }
     
     /**
@@ -82,3 +151,4 @@ public class SpamDetectionService {
     // Inner class for request
     private record SpamCheckRequest(String subject, String body) {}
 }
+

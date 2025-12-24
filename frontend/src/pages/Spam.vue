@@ -137,6 +137,10 @@ function getInitials(name) {
 
 function formatDate(dateString) {
   const date = new Date(dateString)
-  return date.toLocaleDateString([], { month: 'short', day: 'numeric' })
+  return date.toLocaleDateString('en-US', { 
+    timeZone: 'Asia/Ho_Chi_Minh',
+    month: 'short', 
+    day: 'numeric' 
+  })
 }
 </script>
